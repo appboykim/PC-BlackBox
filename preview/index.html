@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>PC-BlackBox (PC 블랙박스 & 매장 관제 대시보드)</title>
+  <style>
+    :root {
+      --bg: #0B0E17;
+      --card-bg: rgba(21, 27, 42, 0.75);
+      --border-color: #1F293F;
+      --mint: #2EE59D;
+      --cyan: #00D2FC;
+      --purple: #B5179E;
+      --amber: #FFB703;
+      --red: #FF4D4D;
+      --text: #FFFFFF;
+      --muted: #94A3B8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    /* TOP HEADER */
+    .header-bar {
+      background: #111625;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 24px;
+      display: grid;
+      grid-template-columns: 410px 1fr auto;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--mint);
+      margin-bottom: 4px;
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--mint);
+      border-radius: 50%;
+      margin-right: 8px;
+      box-shadow: 0 0 10px var(--mint);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .timer-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .timer-label {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .timer-val {
+      font-family: 'Bahnschrift', 'Segoe UI', monospace;
+      font-size: 52px;
+      font-weight: 900;
+      color: var(--mint);
+      text-shadow: 0 0 20px rgba(46, 229, 157, 0.6);
+      letter-spacing: 1px;
+    }
+
+    .specs-card {
+      background: #0B0E17;
+      border: 1px solid #1E293B;
+      border-radius: 8px;
+      padding: 12px 18px;
+    }
+    .specs-header {
+      font-size: 12px;
+      font-weight: 700;
+      color: #38BDF8;
+      margin-bottom: 4px;
+      display: flex;
+      gap: 8px;
+    }
+    .specs-body {
+      font-size: 13px;
+      font-weight: 500;
+      color: #E2E8F0;
+      line-height: 1.4;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      background: #1E293B;
+      color: #E2E8F0;
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn:hover {
+      background: #334155;
+      color: #FFF;
+    }
+    .btn-danger {
+      background: #DC2626;
+      border-color: #EF4444;
+      color: #FFF;
+    }
+    .btn-danger:hover {
+      background: #B91C1C;
+    }
+
+    /* GRID 4 CARDS */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      flex: 1;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      transition: border-color 0.3s;
+    }
+    .card-cpu { border-top: 3px solid var(--cyan); }
+    .card-ram { border-top: 3px solid var(--purple); }
+    .card-disk { border-top: 3px solid var(--amber); }
+    .card-gpu { border-top: 3px solid #20E3B2; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .card-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: #38BDF8;
+    }
+
+    .metric-hero {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .metric-value {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+    .cpu-color { color: var(--cyan); text-shadow: 0 0 16px rgba(0,210,252,0.4); }
+    .ram-color { color: #E879F9; text-shadow: 0 0 16px rgba(232,121,249,0.4); }
+    .disk-color { color: var(--amber); text-shadow: 0 0 16px rgba(255,183,3,0.4); }
+    .gpu-color { color: #20E3B2; text-shadow: 0 0 16px rgba(32,227,178,0.4); }
+
+    .chart-container {
+      height: 140px;
+      background: #080D1A;
+      border: 1px solid #1E293B;
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .detail-table {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed #1E293B;
+    }
+    .val-highlight {
+      font-weight: 700;
+      color: #FFF;
+      font-family: monospace;
+    }
+
+    /* FOOTER STATUS */
+    .footer-bar {
+      background: #111625;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .event-status {
+      color: #34D399;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .checkpoint-status {
+      color: #64748B;
+      font-size: 11px;
+    }
+
+    /* CRASH MODAL */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .modal {
+      background: #0F1420;
+      border: 1.5px solid #EF4444;
+      border-radius: 14px;
+      width: 800px;
+      max-width: 90%;
+      padding: 24px;
+      box-shadow: 0 0 50px rgba(239, 68, 68, 0.4);
+    }
+    .modal-header {
+      background: #3B0707;
+      border: 1px solid #DC2626;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header-bar">
+    <div>
+      <div class="status-badge">
+        <span class="pulse-dot"></span>
+        <span>실시간 모니터링 가동 중</span>
+        <span style="color: #64748B; margin-left: 10px;">시작 시각: <strong id="startTimeText" style="color: #CBD5E1">14:20:00</strong></span>
+      </div>
+      <div class="timer-wrap">
+        <span class="timer-label">진행 시간</span>
+        <span class="timer-val" id="timerDisplay">00:00:00.0</span>
+      </div>
+    </div>
+
+    <div class="specs-card">
+      <div class="specs-header">
+        <span>💻 테스트 PC 시스템 사양</span>
+        <span style="color: #64748B;">(WMI 자동 감지 완료)</span>
+      </div>
+      <div class="specs-body" id="specsDisplay">
+        CPU: AMD Ryzen 5 5600G with Radeon Graphics | GPU: NVIDIA GeForce RTX 3050 | RAM: 32.0 GB | SSD: KLEVV CRAS C710 M.2 NVMe SSD 512GB | OS: Windows 11 Pro
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <a href="https://blog.naver.com/pcpara" target="_blank" class="btn" style="border-color: #38BDF8; color: #38BDF8; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">🌐 공식 블로그</a>
+      <button class="btn" onclick="simulateCrash()">🚨 강제 크래시 시험</button>
+      <button class="btn" onclick="togglePause()">일시정지</button>
+      <button class="btn btn-danger" onclick="alert('정상 종료되었습니다. CleanExit 플래그가 기록됩니다.')">종료</button>
+    </div>
+  </header>
+
+  <!-- 4 CARDS -->
+  <main class="grid-cards">
+    <!-- CPU -->
+    <div class="card card-cpu">
+      <div class="card-header">
+        <span class="card-title">CPU 프로세서</span>
+        <span class="card-sub" id="cpuClock">5.4 GHz</span>
+      </div>
+      <div class="metric-hero">
+        <span class="metric-value cpu-color" id="cpuLoad">42%</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="cpuChart"></canvas>
+      </div>
+      <div class="detail-table">
+        <div class="detail-row">
+          <span>현재 온도 / 최고 온도</span>
+          <span class="val-highlight"><span id="cpuTemp">62</span>°C / <span style="color: #FF4D4D;" id="cpuMaxTemp">78</span>°C</span>
+        </div>
+        <div class="detail-row">
+          <span>CPU 패키지 온도</span>
+          <span class="val-highlight" style="color: #38BDF8;" id="cpuPkgTemp">65°C</span>
+        </div>
+        <div class="detail-row">
+          <span>소비 전력 (TDP)</span>
+          <span class="val-highlight" id="cpuPower">145 W</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RAM -->
+    <div class="card card-ram">
+      <div class="card-header">
+        <span class="card-title">메모리 (RAM)</span>
+        <span class="card-sub">DDR5-6000</span>
+      </div>
+      <div class="metric-hero">
+        <span class="metric-value ram-color" id="ramLoad">44%</span>
+        <span style="color: #C084FC; font-size: 14px;" id="ramUsed">(14.2 / 32.0 GB)</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="ramChart"></canvas>
+      </div>
+      <div class="detail-table">
+        <div class="detail-row">
+          <span>메모리 센서 온도</span>
+          <span class="val-highlight" id="ramTemp">41°C</span>
+        </div>
+        <div class="detail-row">
+          <span>캐시 / 페이지 풀</span>
+          <span class="val-highlight">8.4 GB</span>
+        </div>
+        <div class="detail-row">
+          <span>메모리 무결성 검사</span>
+          <span class="val-highlight" style="color: var(--mint);">정상 (ECC 0 err)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISK -->
+    <div class="card card-disk">
+      <div class="card-header">
+        <span class="card-title">디스크 (NVMe SSD)</span>
+        <span class="card-sub">Disk 0 (C:)</span>
+      </div>
+      <div class="metric-hero">
+        <span class="metric-value disk-color" id="diskActive">활성 12%</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="diskChart"></canvas>
+      </div>
+      <div class="detail-table">
+        <div class="detail-row">
+          <span>응답 시간 (지연율)</span>
+          <span class="val-highlight" id="diskResponse">1.2 ms</span>
+        </div>
+        <div class="detail-row">
+          <span>NVMe SSD 온도</span>
+          <span class="val-highlight" style="color: #F59E0B;" id="diskTemp">45°C</span>
+        </div>
+        <div class="detail-row">
+          <span>읽기 / 쓰기 속도</span>
+          <span class="val-highlight" id="diskSpeed">R: 45MB/s | W: 12MB/s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GPU -->
+    <div class="card card-gpu">
+      <div class="card-header">
+        <span class="card-title">그래픽카드 (GPU)</span>
+        <span class="card-sub" id="gpuFan">Fan 1,150 RPM</span>
+      </div>
+      <div class="metric-hero">
+        <span class="metric-value gpu-color" id="gpuLoad">35%</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="gpuChart"></canvas>
+      </div>
+      <div class="detail-table">
+        <div class="detail-row">
+          <span>GPU 코어 온도</span>
+          <span class="val-highlight" id="gpuTemp">58°C</span>
+        </div>
+        <div class="detail-row">
+          <span>핫스팟 (Hotspot) 온도</span>
+          <span class="val-highlight" style="color: #F87171;" id="gpuHotspot">67°C</span>
+        </div>
+        <div class="detail-row">
+          <span>VRAM 온도 / 전력</span>
+          <span class="val-highlight">62°C / 180W</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer-bar">
+    <div style="display: flex; flex-direction: column; gap: 4px;">
+      <div class="event-status" id="eventStatus">
+        <span>✅</span>
+        <span>실시간 모니터링 가동 중 — 윈도우 치명적 오류 없음</span>
+      </div>
+      <div style="font-size: 11px; color: #94A3B8;">
+        🔒 본 프로그램은 무료로 배포되며, <strong>상업적 재판매는 절대 금지</strong>됩니다. | 공식 배포 및 기술 지원 블로그: <a href="https://blog.naver.com/pcpara" target="_blank" style="color: #38BDF8; text-decoration: none; font-weight: 600;">https://blog.naver.com/pcpara</a>
+      </div>
+    </div>
+    <div class="checkpoint-status" id="checkpointStatus" style="text-align: right;">
+      <div>마지막 하트비트 체크포인트 디스크 즉시 기록 완료 (Write-Through)</div>
+      <div style="color: #475569; font-size: 10px; margin-top: 2px;">PC-BlackBox Standalone Edition</div>
+    </div>
+  </footer>
+
+  <!-- CRASH SIMULATION MODAL -->
+  <div class="modal-overlay" id="crashModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="color: #EF4444; font-size: 18px; margin-bottom: 6px;">🚨 [비정상 종료 크래시 리포트 브리핑]</h3>
+        <p style="color: #FCA5A5; font-size: 13px;">PC가 예기치 않게 멈추거나 꺼진 후 재부팅되었습니다. 블랙박스 하트비트와 윈도우 이벤트 로그를 매칭했습니다.</p>
+        <div style="margin-top: 10px; font-weight: bold; color: #FFF; background: rgba(0,0,0,0.5); padding: 8px; border-radius: 6px;" id="modalCause">
+          의심 원인: ⚡ Kernel-Power 41 (전원 차단) + Display 4101 (그래픽 드라이버 응답 중지)
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; background: #111827; padding: 12px; border-radius: 8px;">
+        <div>
+          <div style="font-size: 11px; color: #9CA3AF;">마지막 생존(다운) 시각</div>
+          <div style="font-size: 16px; font-weight: bold; color: #38BDF8;" id="modalDeathTime">14:48:15</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; color: #9CA3AF;">진행 시간</div>
+          <div style="font-size: 16px; font-weight: bold; color: #34D399;" id="modalElapsed">00:28:15</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; color: #9CA3AF;">사망 직전 CPU</div>
+          <div style="font-size: 16px; font-weight: bold; color: #F59E0B;" id="modalCpu">89°C / 100%</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; color: #9CA3AF;">사망 직전 GPU</div>
+          <div style="font-size: 16px; font-weight: bold; color: #F43F5E;" id="modalGpu">82°C</div>
+        </div>
+      </div>
+
+      <div style="background: #080D1A; border: 1px solid #1E293B; border-radius: 8px; padding: 12px; margin-bottom: 16px; font-size: 12px; font-family: monospace; max-height: 120px; overflow-y: auto;">
+        <div style="color: #EF4444;">[14:48:15] Event ID: 41 (Kernel-Power) - 시스템이 비정상적으로 종료된 후 다시 부팅되었습니다.</div>
+        <div style="color: #F59E0B;">[14:48:12] Event ID: 4101 (Display) - nvlddmkm 디스플레이 드라이버가 응답을 중지한 후 복구되었습니다.</div>
+        <div style="color: #94A3B8;">[14:45:00] Event ID: 7036 (Service Control Manager) - Windows Update 서비스가 실행 상태로 전환됨</div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn" onclick="copyCrashReport()">📋 고객 전송용 리포트 복사</button>
+        <button class="btn btn-danger" onclick="closeModal()">확인 및 모니터링 재개</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // TIMER & SIMULATION
+    let startTime = new Date();
+    document.getElementById('startTimeText').textContent = startTime.toTimeString().split(' ')[0];
+    let isPaused = false;
+    let maxPoints = 50;
+
+    let cpuHistory = new Array(maxPoints).fill(40);
+    let ramHistory = new Array(maxPoints).fill(44);
+    let diskHistory = new Array(maxPoints).fill(12);
+    let gpuHistory = new Array(maxPoints).fill(35);
+
+    function initCanvas(id) {
+      const c = document.getElementById(id);
+      c.width = c.parentElement.clientWidth;
+      c.height = c.parentElement.clientHeight;
+      return c;
+    }
+
+    const cpuCanvas = initCanvas('cpuChart');
+    const ramCanvas = initCanvas('ramChart');
+    const diskCanvas = initCanvas('diskChart');
+    const gpuCanvas = initCanvas('gpuChart');
+
+    function drawChart(canvas, history, color, fillColor) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid line
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5);
+      ctx.stroke();
+
+      // Area fill
+      const step = w / (history.length - 1);
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let i = 0; i < history.length; i++) {
+        const x = i * step;
+        const y = h - (history[i] / 100 * h);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+
+      // Line
+      ctx.beginPath();
+      for (let i = 0; i < history.length; i++) {
+        const x = i * step;
+        const y = h - (history[i] / 100 * h);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    // MAIN TICK LOOP (100ms for stopwatch, 500ms for hardware)
+    let lastSensorTick = 0;
+    function loop(now) {
+      if (!isPaused) {
+        const diff = Date.now() - startTime.getTime();
+        const hrs = Math.floor(diff / 3600000).toString().padStart(2, '0');
+        const mins = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
+        const secs = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
+        const ms = Math.floor((diff % 1000) / 100);
+        document.getElementById('timerDisplay').textContent = `${hrs}:${mins}:${secs}.${ms}`;
+
+        if (now - lastSensorTick > 500) {
+          lastSensorTick = now;
+          updateMetrics();
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    function updateMetrics() {
+      // Simulate slight realistic fluctuation
+      let cpu = Math.min(100, Math.max(15, cpuHistory[cpuHistory.length - 1] + (Math.random() * 16 - 8)));
+      let ram = Math.min(95, Math.max(40, ramHistory[ramHistory.length - 1] + (Math.random() * 2 - 1)));
+      let disk = Math.min(100, Math.max(2, (Math.random() > 0.85 ? Math.random() * 70 : Math.random() * 15)));
+      let gpu = Math.min(100, Math.max(10, gpuHistory[gpuHistory.length - 1] + (Math.random() * 10 - 5)));
+
+      cpuHistory.push(cpu); cpuHistory.shift();
+      ramHistory.push(ram); ramHistory.shift();
+      diskHistory.push(disk); diskHistory.shift();
+      gpuHistory.push(gpu); gpuHistory.shift();
+
+      document.getElementById('cpuLoad').textContent = Math.round(cpu) + '%';
+      document.getElementById('ramLoad').textContent = Math.round(ram) + '%';
+      document.getElementById('diskActive').textContent = '활성 ' + Math.round(disk) + '%';
+      document.getElementById('gpuLoad').textContent = Math.round(gpu) + '%';
+
+      let tempCpu = Math.round(55 + (cpu * 0.3));
+      document.getElementById('cpuTemp').textContent = tempCpu;
+      document.getElementById('cpuPkgTemp').textContent = (tempCpu + 3) + '°C';
+      document.getElementById('gpuTemp').textContent = Math.round(50 + (gpu * 0.25)) + '°C';
+      document.getElementById('gpuHotspot').textContent = Math.round(58 + (gpu * 0.3)) + '°C';
+
+      drawChart(cpuCanvas, cpuHistory, '#00D2FC', 'rgba(0, 210, 252, 0.15)');
+      drawChart(ramCanvas, ramHistory, '#E879F9', 'rgba(181, 23, 158, 0.15)');
+      drawChart(diskCanvas, diskHistory, '#FFB703', 'rgba(255, 183, 3, 0.15)');
+      drawChart(gpuCanvas, gpuHistory, '#20E3B2', 'rgba(32, 227, 178, 0.15)');
+
+      const t = new Date().toTimeString().split(' ')[0];
+      document.getElementById('checkpointStatus').textContent = `마지막 하트비트 체크포인트 디스크 즉시 기록 완료: ${t} (OS 캐시 우회 Write-Through)`;
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+    }
+
+    function simulateCrash() {
+      document.getElementById('modalDeathTime').textContent = new Date().toLocaleTimeString();
+      document.getElementById('modalElapsed').textContent = document.getElementById('timerDisplay').textContent;
+      document.getElementById('crashModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('crashModal').style.display = 'none';
+    }
+
+    function copyCrashReport() {
+      const text = `┌────────────────────────────────────────────────────────────┐
+│      📦 PC-BlackBox 사후 크래시 및 하드웨어 정밀 점검 결과서 │
+├────────────────────────────────────────────────────────────┤
+• 다운 시각: ${document.getElementById('modalDeathTime').textContent}
+• 테스트 진행 시간: ${document.getElementById('modalElapsed').textContent}
+• 의심 원인: ⚡ Kernel-Power 41 + Display 4101 (그래픽 드라이버 응답 중지)
+• 사망 직전 CPU: 89°C (100%) / GPU: 82°C
+• 관련 이벤트 로그: Event 41 (Kernel-Power), Event 4101 (Display nvlddmkm)
+├────────────────────────────────────────────────────────────┤
+🔒 저작권 안내: 무료 배포 (상업적 목적 재판매 절대 금지)
+🌐 공식 배포 블로그: https://blog.naver.com/pcpara
+└────────────────────────────────────────────────────────────┘`;
+      navigator.clipboard.writeText(text);
+      alert('고객 전송용 리포트가 복사되었습니다!');
+    }
+
+    window.addEventListener('resize', () => {
+      initCanvas('cpuChart'); initCanvas('ramChart'); initCanvas('diskChart'); initCanvas('gpuChart');
+    });
+  </script>
+</body>
+</html>

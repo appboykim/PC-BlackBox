@@ -1,0 +1,20 @@
+# Visual Studio / IDE
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vscode/
+
+# Build artifacts
+[Bb]in/
+[Oo]bj/
+
+# Temporary test runners
+TestWmi*
+
+# Local test logs
+BlackBoxLogs/*.txt
+BlackBoxLogs/*.html
+BlackBoxLogs/*.flag
+!BlackBoxLogs/.gitkeep

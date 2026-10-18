@@ -1,0 +1,291 @@
+<Window x:Class="PCBlackBox.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PC-BlackBox (PC 블랙박스 &amp; 하드웨어 관제)"
+        Height="900" Width="1600"
+        WindowStartupLocation="CenterScreen"
+        Background="#0B0E17"
+        Foreground="#FFFFFF"
+        FontFamily="Segoe UI, 맑은 고딕">
+
+    <Window.Resources>
+        <!-- 카드 공통 스타일 -->
+        <Style x:Key="GlassCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#151B2A"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="18"/>
+            <Setter Property="Margin" Value="6"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="20" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.5"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="MetricTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#94A3B8"/>
+        </Style>
+
+        <Style x:Key="MetricLargeValueStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="36"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,4,0,4"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <!-- Header: Timer & Specs (Auto) -->
+            <RowDefinition Height="Auto"/>
+            <!-- Content: 4 Hardware Cards (*) -->
+            <RowDefinition Height="*"/>
+            <!-- Footer: Real-time Event Log (Auto) -->
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ================= TOP HEADER SECTION ================= -->
+        <Border Grid.Row="0" Background="#111625" CornerRadius="12" BorderBrush="#1F293F" BorderThickness="1" Padding="20,16" Margin="6,0,6,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Huge Visibility Timer -->
+                <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                        <Ellipse Width="10" Height="10" Fill="#2EE59D" Margin="0,0,8,0">
+                            <Ellipse.Effect>
+                                <DropShadowEffect BlurRadius="8" Color="#2EE59D" ShadowDepth="0"/>
+                            </Ellipse.Effect>
+                        </Ellipse>
+                        <TextBlock Text="실시간 모니터링 가동 중" FontSize="12" FontWeight="SemiBold" Foreground="#2EE59D"/>
+                        <TextBlock Text=" | 시작 시각: " FontSize="12" Foreground="#64748B" Margin="12,0,0,0"/>
+                        <TextBlock Text="{Binding StartTimeText}" FontSize="12" FontWeight="Medium" Foreground="#CBD5E1"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="진행 시간 " FontSize="20" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Bottom" Margin="0,0,8,6"/>
+                        <TextBlock Text="{Binding ElapsedText}" FontSize="54" FontWeight="Black" FontFamily="Bahnschrift, Segoe UI" Foreground="#2EE59D">
+                            <TextBlock.Effect>
+                                <DropShadowEffect BlurRadius="16" Color="#2EE59D" ShadowDepth="0" Opacity="0.75"/>
+                            </TextBlock.Effect>
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Center: Test PC Specifications Badge -->
+                <Border Grid.Column="1" Background="#0B0E17" CornerRadius="8" BorderBrush="#1E293B" BorderThickness="1" Margin="24,0,24,0" Padding="14,10" VerticalAlignment="Center">
+                    <StackPanel Orientation="Vertical">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="💻 테스트 PC 시스템 사양" FontSize="12" FontWeight="Bold" Foreground="#38BDF8"/>
+                            <TextBlock Text="(WMI 자동 감지 완료)" FontSize="11" Foreground="#64748B" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding SystemSpecsBadge}" FontSize="13" FontWeight="SemiBold" Foreground="#E2E8F0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Right: Quick Controls -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="화면 고정" Background="#1E293B" Foreground="#94A3B8" BorderThickness="0" Padding="12,8" Margin="0,0,8,0" Click="OnToggleTopmostClick"/>
+                    <Button Content="트레이 모드" Background="#1E293B" Foreground="#94A3B8" BorderThickness="0" Padding="12,8" Margin="0,0,8,0" Click="OnMinimizeToTrayClick"/>
+                    <Button Content="테스트 정지 &amp; 종료" Background="#DC2626" Foreground="#FFFFFF" BorderThickness="0" Padding="14,8" FontWeight="Bold" Click="OnCloseAppClick"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================= CENTER 4 HARDWARE CARDS ================= -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Card 1: CPU -->
+            <Border Grid.Column="0" Style="{StaticResource GlassCardStyle}" BorderBrush="#00D2FC">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Stretch">
+                        <TextBlock Text="CPU 프로세서" Style="{StaticResource MetricTitleStyle}"/>
+                        <TextBlock Text="{Binding CpuClockGhz, StringFormat='{}{0:F1} GHz'}" Foreground="#38BDF8" FontSize="12" HorizontalAlignment="Right" Margin="12,0,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,4,0,8">
+                        <TextBlock Text="{Binding CpuLoad, StringFormat='{}{0:F0}%'}" Style="{StaticResource MetricLargeValueStyle}" Foreground="#00D2FC">
+                            <TextBlock.Effect>
+                                <DropShadowEffect BlurRadius="12" Color="#00D2FC" ShadowDepth="0" Opacity="0.6"/>
+                            </TextBlock.Effect>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <!-- Chart Placeholder Area -->
+                    <Border Grid.Row="2" Background="#0A0F1D" CornerRadius="8" BorderBrush="#1E293B" BorderThickness="1" Margin="0,4,0,12" x:Name="CpuChartBorder">
+                        <Canvas x:Name="CpuChartCanvas" ClipToBounds="True"/>
+                    </Border>
+
+                    <!-- CPU Detailed Temps -->
+                    <StackPanel Grid.Row="3" Orientation="Vertical">
+                        <Grid Margin="0,2">
+                            <TextBlock Text="현재 온도 / 최고 온도" FontSize="11" Foreground="#94A3B8"/>
+                            <TextBlock Text="{Binding CpuTempCurrent, StringFormat='{}{0:F0}°C / '}" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC" HorizontalAlignment="Right"/>
+                            <TextBlock Text="{Binding CpuTempMax, StringFormat='{}{0:F0}°C'}" FontSize="12" FontWeight="Bold" Foreground="#FF4D4D" HorizontalAlignment="Right" Margin="0,0,-40,0"/>
+                        </Grid>
+                        <Grid Margin="0,2">
+                            <TextBlock Text="CPU 패키지 온도" FontSize="11" Foreground="#94A3B8"/>
+                            <TextBlock Text="{Binding CpuPackageTemp, StringFormat='{}{0:F0}°C'}" FontSize="12" FontWeight="SemiBold" Foreground="#38BDF8" HorizontalAlignment="Right"/>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Card 2: Memory / RAM -->
+            <Border Grid.Column="1" Style="{StaticResource GlassCardStyle}" BorderBrush="#B5179E">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="메모리 (RAM)" Style="{StaticResource MetricTitleStyle}"/>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,4,0,8">
+                        <TextBlock Text="{Binding RamLoad, StringFormat='{}{0:F0}%'}" Style="{StaticResource MetricLargeValueStyle}" Foreground="#E879F9">
+                            <TextBlock.Effect>
+                                <DropShadowEffect BlurRadius="12" Color="#B5179E" ShadowDepth="0" Opacity="0.6"/>
+                            </TextBlock.Effect>
+                        </TextBlock>
+                        <TextBlock Text="{Binding RamUsedGb, StringFormat='({0:F1} GB)'}" FontSize="14" Foreground="#C084FC" VerticalAlignment="Bottom" Margin="8,0,0,10"/>
+                    </StackPanel>
+
+                    <!-- Chart Placeholder Area -->
+                    <Border Grid.Row="2" Background="#0A0F1D" CornerRadius="8" BorderBrush="#1E293B" BorderThickness="1" Margin="0,4,0,12">
+                        <Canvas x:Name="RamChartCanvas" ClipToBounds="True"/>
+                    </Border>
+
+                    <!-- RAM Details -->
+                    <StackPanel Grid.Row="3" Orientation="Vertical">
+                        <Grid Margin="0,2">
+                            <TextBlock Text="메모리 온도" FontSize="11" Foreground="#94A3B8"/>
+                            <TextBlock Text="{Binding RamTemp, StringFormat='{}{0:F0}°C'}" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Grid Margin="0,2">
+                            <TextBlock Text="가용 메모리 상태" FontSize="11" Foreground="#94A3B8"/>
+                            <TextBlock Text="정상 캐시 할당 중" FontSize="12" FontWeight="SemiBold" Foreground="#C084FC" HorizontalAlignment="Right"/>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Card 3: Storage / Disk -->
+            <Border Grid.Column="2" Style="{StaticResource GlassCardStyle}" BorderBrush="#FFB703">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="디스크 (NVMe SSD)" Style="{StaticResource MetricTitleStyle}"/>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,4,0,8">
+                        <TextBlock Text="{Binding DiskActive, StringFormat='활성 {0:F0}%'}" Style="{StaticResource MetricLargeValueStyle}" Foreground="#FFB703">
+                            <TextBlock.Effect>
+                                <DropShadowEffect BlurRadius="12" Color="#FFB703" ShadowDepth="0" Opacity="0.6"/>
+                            </TextBlock.Effect>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <!-- Chart Placeholder Area -->
+                    <Border Grid.Row="2" Background="#0A0F1D" CornerRadius="8" BorderBrush="#1E293B" BorderThickness="1" Margin="0,4,0,12">
+                        <Canvas x:Name="DiskChartCanvas" ClipToBounds="True"/>
+                    </Border>
+
+                    <!-- Disk Details -->
+                    <StackPanel Grid.Row="3" Orientation="Vertical">
+                        <Grid Margin="0,2">
+                            <TextBlock Text="응답 시간 (지연율)" FontSize="11" Foreground="#94A3B8"/>
+                            <TextBlock Text="{Binding DiskResponseMs, StringFormat='{}{0:F1} ms'}" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Grid Margin="0,2">
+                            <TextBlock Text="SSD 온도" FontSize="11" Foreground="#94A3B8"/>
+                            <TextBlock Text="{Binding DiskTemp, StringFormat='{}{0:F0}°C'}" FontSize="12" FontWeight="SemiBold" Foreground="#F59E0B" HorizontalAlignment="Right"/>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Card 4: GPU / Graphics -->
+            <Border Grid.Column="3" Style="{StaticResource GlassCardStyle}" BorderBrush="#20E3B2">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="그래픽카드 (GPU)" Style="{StaticResource MetricTitleStyle}"/>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,4,0,8">
+                        <TextBlock Text="{Binding GpuLoad, StringFormat='{}{0:F0}%'}" Style="{StaticResource MetricLargeValueStyle}" Foreground="#20E3B2">
+                            <TextBlock.Effect>
+                                <DropShadowEffect BlurRadius="12" Color="#20E3B2" ShadowDepth="0" Opacity="0.6"/>
+                            </TextBlock.Effect>
+                        </TextBlock>
+                        <TextBlock Text="{Binding GpuFanRpm, StringFormat='({0:F0} RPM)'}" FontSize="14" Foreground="#6EE7B7" VerticalAlignment="Bottom" Margin="8,0,0,10"/>
+                    </StackPanel>
+
+                    <!-- Chart Placeholder Area -->
+                    <Border Grid.Row="2" Background="#0A0F1D" CornerRadius="8" BorderBrush="#1E293B" BorderThickness="1" Margin="0,4,0,12">
+                        <Canvas x:Name="GpuChartCanvas" ClipToBounds="True"/>
+                    </Border>
+
+                    <!-- GPU Details -->
+                    <StackPanel Grid.Row="3" Orientation="Vertical">
+                        <Grid Margin="0,2">
+                            <TextBlock Text="GPU 코어 온도" FontSize="11" Foreground="#94A3B8"/>
+                            <TextBlock Text="{Binding GpuTemp, StringFormat='{}{0:F0}°C'}" FontSize="12" FontWeight="Bold" Foreground="#F8FAFC" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Grid Margin="0,2">
+                            <TextBlock Text="핫스팟 (Hotspot) 온도" FontSize="11" Foreground="#94A3B8"/>
+                            <TextBlock Text="{Binding GpuHotspotTemp, StringFormat='{}{0:F0}°C'}" FontSize="12" FontWeight="SemiBold" Foreground="#F87171" HorizontalAlignment="Right"/>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ================= BOTTOM EVENT STATUS BAR ================= -->
+        <Border Grid.Row="2" Background="#111625" CornerRadius="10" BorderBrush="#1E293B" BorderThickness="1" Padding="18,12" Margin="6,12,6,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding EventLogStatus}" FontSize="13" FontWeight="SemiBold" Foreground="#34D399"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding LastCheckpointText}" FontSize="11" Foreground="#64748B"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
