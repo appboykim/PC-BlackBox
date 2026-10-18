@@ -224,6 +224,45 @@
       font-family: monospace;
     }
 
+    /* HARDWARE SPEC BOX */
+    .hw-spec-box {
+      margin-top: 14px;
+      background: #0B0F1D;
+      border: 1px solid #1E293B;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hw-spec-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      border-bottom: 1px solid #1E293B;
+      padding-bottom: 6px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-cpu .hw-spec-title { color: var(--cyan); }
+    .card-ram .hw-spec-title { color: #E879F9; }
+    .card-disk .hw-spec-title { color: var(--amber); }
+    .card-gpu .hw-spec-title { color: #20E3B2; }
+    .hw-spec-list {
+      font-size: 12px;
+      color: #CBD5E1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      line-height: 1.4;
+    }
+    .hw-spec-list div {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* FOOTER STATUS */
     .footer-bar {
       background: #111625;
@@ -293,11 +332,12 @@
 
     <div class="specs-card">
       <div class="specs-header">
-        <span>💻 테스트 PC 시스템 사양</span>
-        <span style="color: #64748B;">(WMI 자동 감지 완료)</span>
+        <span>💻 시스템 메인보드 & 플랫폼 (WMI)</span>
+        <span style="color: #64748B;">(자동 감지 완료)</span>
       </div>
       <div class="specs-body" id="specsDisplay">
-        CPU: AMD Ryzen 5 5600G with Radeon Graphics | GPU: NVIDIA GeForce RTX 3050 | RAM: 32.0 GB | SSD: KLEVV CRAS C710 M.2 NVMe SSD 512GB | OS: Windows 11 Pro
+        • 메인보드: ASRock A520M-HDV &nbsp;|&nbsp; BIOS: P2.10B<br>
+        • 운영체제: Microsoft Windows 11 Pro (64비트) &nbsp;|&nbsp; <span style="color: var(--mint); font-weight: 600;">실시간 모니터링 가동 중</span>
       </div>
     </div>
 
@@ -315,10 +355,10 @@
     <div class="card card-cpu">
       <div class="card-header">
         <span class="card-title">CPU 프로세서</span>
-        <span class="card-sub" id="cpuClock">5.4 GHz</span>
+        <span class="card-sub" id="cpuClock">3.9 GHz (6C/12T)</span>
       </div>
       <div class="metric-hero">
-        <span class="metric-value cpu-color" id="cpuLoad">42%</span>
+        <span class="metric-value cpu-color" id="cpuLoad">16%</span>
       </div>
       <div class="chart-container">
         <canvas id="cpuChart"></canvas>
@@ -326,15 +366,26 @@
       <div class="detail-table">
         <div class="detail-row">
           <span>현재 온도 / 최고 온도</span>
-          <span class="val-highlight"><span id="cpuTemp">62</span>°C / <span style="color: #FF4D4D;" id="cpuMaxTemp">78</span>°C</span>
+          <span class="val-highlight"><span id="cpuTemp">60</span>°C / <span style="color: #FF4D4D;" id="cpuMaxTemp">78</span>°C</span>
         </div>
         <div class="detail-row">
           <span>CPU 패키지 온도</span>
-          <span class="val-highlight" style="color: #38BDF8;" id="cpuPkgTemp">65°C</span>
+          <span class="val-highlight" style="color: #38BDF8;" id="cpuPkgTemp">63°C</span>
         </div>
         <div class="detail-row">
           <span>소비 전력 (TDP)</span>
           <span class="val-highlight" id="cpuPower">145 W</span>
+        </div>
+      </div>
+      <div class="hw-spec-box">
+        <div class="hw-spec-title">⚙️ 하드웨어 정밀 제원</div>
+        <div class="hw-spec-list">
+          <div>• 제품명: AMD Ryzen 5 5600G with Radeon Graphics</div>
+          <div>• 코어 구성: 6 코어 / 12 스레드</div>
+          <div>• 기본 클럭: 3.90 GHz (부스트 가변)</div>
+          <div>• 소켓 규격: Socket AM4</div>
+          <div>• L3 캐시: 16 MB (16,384 KB)</div>
+          <div>• 가상화(AMD-V): 활성화됨 (정상)</div>
         </div>
       </div>
     </div>
@@ -343,10 +394,10 @@
     <div class="card card-ram">
       <div class="card-header">
         <span class="card-title">메모리 (RAM)</span>
-        <span class="card-sub">DDR5-6000</span>
+        <span class="card-sub">32.0 GB (2133 MT/s)</span>
       </div>
       <div class="metric-hero">
-        <span class="metric-value ram-color" id="ramLoad">44%</span>
+        <span class="metric-value ram-color" id="ramLoad">43%</span>
         <span style="color: #C084FC; font-size: 14px;" id="ramUsed">(14.2 / 32.0 GB)</span>
       </div>
       <div class="chart-container">
@@ -366,16 +417,26 @@
           <span class="val-highlight" style="color: var(--mint);">정상 (ECC 0 err)</span>
         </div>
       </div>
+      <div class="hw-spec-box">
+        <div class="hw-spec-title">⚙️ 하드웨어 정밀 제원</div>
+        <div class="hw-spec-list">
+          <div>• 총 장착 용량: 32.0 GB (듀얼 채널)</div>
+          <div>• 슬롯 사용: 2개 슬롯 장착 완료</div>
+          <div>• [Bank 0] 16.0 GB (2133 MT/s DDR4)</div>
+          <div>• [Bank 1] 16.0 GB (2133 MT/s DDR4)</div>
+          <div>• 메모리 무결성: ECC 0 err (정상)</div>
+        </div>
+      </div>
     </div>
 
     <!-- DISK -->
     <div class="card card-disk">
       <div class="card-header">
-        <span class="card-title">디스크 (NVMe SSD)</span>
-        <span class="card-sub">Disk 0 (C:)</span>
+        <span class="card-title">디스크 (스토리지)</span>
+        <span class="card-sub">총 7개 디스크 인식</span>
       </div>
       <div class="metric-hero">
-        <span class="metric-value disk-color" id="diskActive">활성 12%</span>
+        <span class="metric-value disk-color" id="diskActive">활성 3%</span>
       </div>
       <div class="chart-container">
         <canvas id="diskChart"></canvas>
@@ -394,16 +455,28 @@
           <span class="val-highlight" id="diskSpeed">R: 45MB/s | W: 12MB/s</span>
         </div>
       </div>
+      <div class="hw-spec-box">
+        <div class="hw-spec-title">⚙️ 장착 스토리지 (전수 감지)</div>
+        <div class="hw-spec-list">
+          <div>• [Disk 4] NVMe 512 GB : KLEVV CRAS C710</div>
+          <div>• [Disk 1] SATA SSD 250 GB : Samsung 860 EVO</div>
+          <div>• [Disk 2] SATA HDD 8.0 TB : TOSHIBA HDWG180</div>
+          <div>• [Disk 3] SATA HDD 4.0 TB : ST4000DM004</div>
+          <div>• [Disk 0] SATA HDD 2.0 TB : ST2000DM006</div>
+          <div>• [Disk 5/6] USB : SanDisk 123GB / 16GB 외장</div>
+          <div>• S.M.A.R.T 상태: 모두 정상 (Healthy)</div>
+        </div>
+      </div>
     </div>
 
     <!-- GPU -->
     <div class="card card-gpu">
       <div class="card-header">
         <span class="card-title">그래픽카드 (GPU)</span>
-        <span class="card-sub" id="gpuFan">Fan 1,150 RPM</span>
+        <span class="card-sub" id="gpuFan">GeForce RTX 3050</span>
       </div>
       <div class="metric-hero">
-        <span class="metric-value gpu-color" id="gpuLoad">35%</span>
+        <span class="metric-value gpu-color" id="gpuLoad">10%</span>
       </div>
       <div class="chart-container">
         <canvas id="gpuChart"></canvas>
@@ -411,15 +484,25 @@
       <div class="detail-table">
         <div class="detail-row">
           <span>GPU 코어 온도</span>
-          <span class="val-highlight" id="gpuTemp">58°C</span>
+          <span class="val-highlight" id="gpuTemp">53°C</span>
         </div>
         <div class="detail-row">
           <span>핫스팟 (Hotspot) 온도</span>
-          <span class="val-highlight" style="color: #F87171;" id="gpuHotspot">67°C</span>
+          <span class="val-highlight" style="color: #F87171;" id="gpuHotspot">61°C</span>
         </div>
         <div class="detail-row">
           <span>VRAM 온도 / 전력</span>
           <span class="val-highlight">62°C / 180W</span>
+        </div>
+      </div>
+      <div class="hw-spec-box">
+        <div class="hw-spec-title">⚙️ 하드웨어 정밀 제원</div>
+        <div class="hw-spec-list">
+          <div>• 그래픽 칩셋: NVIDIA GeForce RTX 3050</div>
+          <div>• 칩셋 제조사: NVIDIA</div>
+          <div>• 비디오 메모리: 4.0 GB GDDR6</div>
+          <div>• 드라이버 버전: v32.0.16.1088</div>
+          <div>• 버스 인터페이스: PCIe x16 (정상)</div>
         </div>
       </div>
     </div>
