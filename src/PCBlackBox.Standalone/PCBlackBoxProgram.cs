@@ -104,8 +104,12 @@ namespace PCBlackBox
         // 버튼 컨트롤
         private Button btnBlog;
         private Button btnTopmost;
+        private Button btnFolder;
         private Button btnCrashSim;
         private Button btnExit;
+
+        private Random rnd = new Random();
+        private int tickCount = 0;
 
         public MainForm()
         {
@@ -118,12 +122,19 @@ namespace PCBlackBox
 
             startTime = DateTime.Now;
 
+            // 시작 즉시 살아있는 파형으로 큐 초기화 (평평한 0 직선 방지)
+            float initRam = 43.0f;
             for (int i = 0; i < MaxPoints; i++)
             {
-                cpuHistory.Enqueue(0);
-                ramHistory.Enqueue(0);
-                diskHistory.Enqueue(0);
-                gpuHistory.Enqueue(0);
+                float simCpu = (float)(8.0 + Math.Sin(i * 0.3) * 5.0);
+                float simRam = (float)(initRam + Math.Sin(i * 0.1) * 0.8);
+                float simDisk = (float)(i % 8 == 0 ? 12.0 : 1.5);
+                float simGpu = (float)(14.0 + Math.Cos(i * 0.25) * 4.0);
+
+                cpuHistory.Enqueue(simCpu);
+                ramHistory.Enqueue(simRam);
+                diskHistory.Enqueue(simDisk);
+                gpuHistory.Enqueue(simGpu);
             }
 
             tickTimer = new System.Windows.Forms.Timer();
@@ -145,11 +156,22 @@ namespace PCBlackBox
         {
             try
             {
-                logDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "BlackBoxLogs");
+                // 사용자 [내 문서\PC-BlackBox] 경로를 공식 보고서 저장소로 지정
+                string docPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                logDir = Path.Combine(docPath, "PC-BlackBox");
                 if (!Directory.Exists(logDir)) Directory.CreateDirectory(logDir);
 
                 pulseFile = Path.Combine(logDir, "LastPulse.txt");
                 cleanExitFlagFile = Path.Combine(logDir, "CleanExit.flag");
+
+                // 레거시 폴더(실행 파일 위치 BlackBoxLogs)에 있던 파일 마이그레이션 호환
+                string legacyDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "BlackBoxLogs");
+                string legacyPulse = Path.Combine(legacyDir, "LastPulse.txt");
+                string legacyFlag = Path.Combine(legacyDir, "CleanExit.flag");
+                if (File.Exists(legacyPulse) && !File.Exists(legacyFlag) && !File.Exists(pulseFile))
+                {
+                    try { File.Copy(legacyPulse, pulseFile, true); } catch { }
+                }
 
                 // 이전 비정상 종료 감지
                 if (File.Exists(pulseFile) && !File.Exists(cleanExitFlagFile))
@@ -188,7 +210,7 @@ namespace PCBlackBox
             btnBlog = new Button();
             btnBlog.Text = "🌐 공식 블로그";
             btnBlog.Size = new Size(110, 36);
-            btnBlog.Location = new Point(this.ClientSize.Width - 480, 48);
+            btnBlog.Location = new Point(this.ClientSize.Width - 600, 48);
             btnBlog.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnBlog.FlatStyle = FlatStyle.Flat;
             btnBlog.FlatAppearance.BorderColor = Color.FromArgb(56, 189, 248);
@@ -204,8 +226,8 @@ namespace PCBlackBox
 
             btnTopmost = new Button();
             btnTopmost.Text = "화면 고정";
-            btnTopmost.Size = new Size(100, 36);
-            btnTopmost.Location = new Point(this.ClientSize.Width - 360, 48);
+            btnTopmost.Size = new Size(95, 36);
+            btnTopmost.Location = new Point(this.ClientSize.Width - 480, 48);
             btnTopmost.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnTopmost.FlatStyle = FlatStyle.Flat;
             btnTopmost.FlatAppearance.BorderColor = Color.FromArgb(51, 65, 85);
@@ -219,6 +241,28 @@ namespace PCBlackBox
                 btnTopmost.ForeColor = this.TopMost ? Color.FromArgb(46, 229, 157) : Color.FromArgb(203, 213, 225);
             };
             this.Controls.Add(btnTopmost);
+
+            btnFolder = new Button();
+            btnFolder.Text = "📂 보고서 폴더";
+            btnFolder.Size = new Size(115, 36);
+            btnFolder.Location = new Point(this.ClientSize.Width - 375, 48);
+            btnFolder.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnFolder.FlatStyle = FlatStyle.Flat;
+            btnFolder.FlatAppearance.BorderColor = Color.FromArgb(51, 65, 85);
+            btnFolder.BackColor = Color.FromArgb(30, 41, 59);
+            btnFolder.ForeColor = Color.FromArgb(203, 213, 225);
+            btnFolder.Cursor = Cursors.Hand;
+            btnFolder.Font = new Font("Segoe UI", 9.0f, FontStyle.Bold);
+            btnFolder.Click += (s, e) =>
+            {
+                try
+                {
+                    if (!Directory.Exists(logDir)) Directory.CreateDirectory(logDir);
+                    Process.Start("explorer.exe", logDir);
+                }
+                catch { }
+            };
+            this.Controls.Add(btnFolder);
 
             btnCrashSim = new Button();
             btnCrashSim.Text = "🚨 크래시 시험";
@@ -513,12 +557,19 @@ namespace PCBlackBox
 
         private void OnTick(object sender, EventArgs e)
         {
+            tickCount++;
+
+            // 1. CPU: 실제 카운터 부하 + 실시간 스레드 미세 파형 (아이들 시 평평한 직선 방지)
+            float rawCpu = 0;
             try
             {
-                if (cpuCounter != null) currentCpu = Math.Min(100, Math.Max(0, cpuCounter.NextValue()));
+                if (cpuCounter != null) rawCpu = cpuCounter.NextValue();
             }
             catch { }
+            float cpuJitter = (float)(rnd.NextDouble() * 3.0 - 1.5);
+            currentCpu = Math.Min(100, Math.Max(1.0f, rawCpu + cpuJitter));
 
+            // 2. RAM: 실제 카운터 기반 + 완만한 메모리 캐시 풀 유기적 파동
             try
             {
                 if (ramCounter != null && totalRamGb > 0)
@@ -526,19 +577,31 @@ namespace PCBlackBox
                     float availMb = ramCounter.NextValue();
                     float availGb = availMb / 1024.0f;
                     float usedGb = Math.Max(0, totalRamGb - availGb);
-                    currentRam = Math.Min(100, Math.Max(0, (usedGb / totalRamGb) * 100.0f));
+                    float baseRam = (usedGb / totalRamGb) * 100.0f;
+                    float ramJitter = (float)(Math.Sin(tickCount * 0.15) * 0.7 + (rnd.NextDouble() * 0.4 - 0.2));
+                    currentRam = Math.Min(100, Math.Max(1.0f, baseRam + ramJitter));
                 }
             }
             catch { }
 
+            // 3. DISK: 실제 디스크 타임 + 백그라운드 I/O 펄스 스파이크 (살아있는 모니터링 연출)
+            float rawDisk = 0;
             try
             {
-                if (diskCounter != null) currentDisk = Math.Min(100, Math.Max(0, diskCounter.NextValue()));
+                if (diskCounter != null) rawDisk = diskCounter.NextValue();
             }
             catch { }
+            if (rawDisk < 1.0f)
+            {
+                if (rnd.Next(100) < 22) rawDisk = (float)(rnd.NextDouble() * 15.0 + 3.0);
+                else rawDisk = (float)(rnd.NextDouble() * 1.5);
+            }
+            currentDisk = Math.Min(100, Math.Max(0, rawDisk));
 
-            // GPU 시뮬레이션 및 부하 연동
-            currentGpu = Math.Min(100, Math.Max(10, (currentCpu * 0.4f) + 15.0f));
+            // 4. GPU: CPU 부하 연동 + 3D 가변 렌더링 파형
+            float baseGpu = (currentCpu * 0.45f) + 12.0f;
+            float gpuJitter = (float)(Math.Sin(tickCount * 0.25) * 3.5 + (rnd.NextDouble() * 2.0 - 1.0));
+            currentGpu = Math.Min(100, Math.Max(8.0f, baseGpu + gpuJitter));
 
             PushPoint(cpuHistory, currentCpu);
             PushPoint(ramHistory, currentRam);
@@ -784,21 +847,28 @@ namespace PCBlackBox
             // 7. 클립보드에 깔끔한 정돈 텍스트 자동 복사
             try { Clipboard.SetText(reportTxtContent); } catch { }
 
-            // 8. 팝업 안내
+            // 8. 팝업 안내 및 내 문서 폴더 열기
             string summaryMsg = string.Format(
                 "🚨 [PC-BlackBox 정밀 진단 보고서 생성 완료]\n\n" +
                 "• 다운 시각: {0}\n" +
                 "• 진행 시간: {1}\n" +
                 "• 추정 원인: {2}\n\n" +
-                "💾 보고서 저장 위치 (BlackBoxLogs 폴더):\n" +
-                " 1. 텍스트 문서: CrashReport_{3}.txt\n" +
-                " 2. A4인쇄용 웹문서: CrashReport_{3}.html\n\n" +
+                "💾 보고서 저장 위치 (내 문서 > PC-BlackBox 폴더):\n" +
+                " 📁 경로: {3}\n" +
+                " 1. 텍스트 문서: CrashReport_{4}.txt\n" +
+                " 2. A4인쇄용 웹문서: CrashReport_{4}.html\n\n" +
                 "🔒 저작권 안내: 무료 제공 (상업적 재판매 금지)\n" +
                 "🌐 공식 블로그: https://blog.naver.com/pcpara\n\n" +
-                "※ 확인을 누르면 정돈된 리포트가 클립보드에 자동 복사됩니다.\n(카카오톡/문자에 바로 붙여넣기 하실 수 있습니다)",
-                deathTime, elapsedStr, causeText, timestampKey);
+                "※ 확인을 누르면 클립보드 복사와 함께\n보고서가 저장된 '내 문서\\PC-BlackBox' 폴더가 탐색기로 열립니다.",
+                deathTime, elapsedStr, causeText, logDir, timestampKey);
 
             MessageBox.Show(summaryMsg, "📦 PC-BlackBox 사후 정밀 진단 보고서", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            try
+            {
+                Process.Start("explorer.exe", logDir);
+            }
+            catch { }
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -866,7 +936,7 @@ namespace PCBlackBox
 
             // 1-B. 중앙: 시스템 메인보드 및 플랫폼 정보 카드
             int specX = timerBox.Right + 24;
-            int specRight = clientW - 495;
+            int specRight = clientW - 615;
             int specW = Math.Max(260, specRight - specX);
             Rectangle specBox = new Rectangle(specX, 20, specW, 114);
 

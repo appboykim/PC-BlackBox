@@ -343,6 +343,7 @@
 
     <div class="btn-group">
       <a href="https://blog.naver.com/pcpara" target="_blank" class="btn" style="border-color: #38BDF8; color: #38BDF8; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">🌐 공식 블로그</a>
+      <button class="btn" onclick="alert('📁 보고서 저장 위치: 내 문서\\PC-BlackBox\\\n\n(텍스트 문서 및 A4 인쇄용 HTML 진단서가 이곳에 자동 보관됩니다)')">📂 보고서 폴더</button>
       <button class="btn" onclick="simulateCrash()">🚨 강제 크래시 시험</button>
       <button class="btn" onclick="togglePause()">일시정지</button>
       <button class="btn btn-danger" onclick="alert('정상 종료되었습니다. CleanExit 플래그가 기록됩니다.')">종료</button>
@@ -707,12 +708,13 @@
 • 의심 원인: ⚡ Kernel-Power 41 + Display 4101 (그래픽 드라이버 응답 중지)
 • 사망 직전 CPU: 89°C (100%) / GPU: 82°C
 • 관련 이벤트 로그: Event 41 (Kernel-Power), Event 4101 (Display nvlddmkm)
+• 저장 위치: 내 문서\\PC-BlackBox\\ (TXT / HTML 동시 보관)
 ├────────────────────────────────────────────────────────────┤
 🔒 저작권 안내: 무료 배포 (상업적 목적 재판매 절대 금지)
 🌐 공식 배포 블로그: https://blog.naver.com/pcpara
 └────────────────────────────────────────────────────────────┘`;
       navigator.clipboard.writeText(text);
-      alert('고객 전송용 리포트가 복사되었습니다!');
+      alert('고객 전송용 리포트가 복사되었습니다!\n(내 문서\\PC-BlackBox 폴더에 문서가 보관됩니다)');
     }
 
     window.addEventListener('resize', () => {

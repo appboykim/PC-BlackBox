@@ -32,13 +32,14 @@
 본 프로젝트는 설치나 외부 런타임 의존성 없이 **Windows 10 / 11의 모든 PC에서 USB로 더블클릭 즉시 실행되는 초경량(약 21KB) 단일 포터블 실행 파일**을 제공합니다.
 
 - **실행 파일 위치**: [`c:\dev\PC-BlackBox\PC-BlackBox.exe`](file:///c:/dev/PC-BlackBox/PC-BlackBox.exe)
+- **보고서 기본 저장소**: `내 문서\PC-BlackBox\` (상단 `[📂 보고서 폴더]` 클릭 시 즉시 탐색기 열림)
 - **공식 배포처 / 기술 지원**: [https://blog.naver.com/pcpara](https://blog.naver.com/pcpara)
 - **사용 방법**:
-  1. USB에 `PC-BlackBox.exe` 파일 하나만 담아 점검 대상 PC에서 더블클릭합니다 (0.05초 만에 즉시 실행).
-  2. 상단에 WMI로 감지된 실제 PC 사양(AMD Ryzen/Intel Core, RTX/Radeon GPU, RAM 용량, NVMe SSD)과 거대 타이머, CPU/RAM/Disk/GPU 실시간 롤링 그래프가 시작됩니다.
+  1. USB나 임의의 경로에 `PC-BlackBox.exe` 파일 하나만 담아 점검 대상 PC에서 더블클릭합니다 (0.05초 만에 즉시 실행).
+  2. 상단에 마더보드/BIOS/OS 정보와 거대 타이머, 4개 부품 카드(CPU/RAM/Disk/GPU) 하단에 정밀 WMI 제원과 실시간 심전도형 롤링 파형이 시작됩니다.
   3. 테스트 도중 화면 꺼짐 및 윈도우 절전(Sleep) 모드가 자동으로 방지됩니다.
-  4. 1초마다 OS 캐시를 우회하여 `BlackBoxLogs\LastPulse.txt`에 물리 디스크 쓰기(Write-Through)가 수행됩니다.
-  5. PC가 멈추거나 꺼진 뒤 다시 켜면 이전 비정상 종료를 자동 감지하여 **[🚨 사후 크래시 진단 보고서 팝업]**을 띄우며, `BlackBoxLogs\` 폴더에 정돈된 `.txt` 점검표와 A4 인쇄용 `.html` 진단서가 자동 보관됩니다.
+  4. 1초마다 OS 캐시를 우회하여 `내 문서\PC-BlackBox\LastPulse.txt`에 물리 디스크 쓰기(Write-Through)가 수행됩니다.
+  5. PC가 멈추거나 꺼진 뒤 다시 켜면 이전 비정상 종료를 자동 감지하여 **[🚨 사후 크래시 진단 보고서 팝업]**을 띄우며, `내 문서\PC-BlackBox\` 폴더에 정돈된 `.txt` 점검표와 A4 인쇄용 `.html` 진단서가 자동 보관되고 탐색기가 자동으로 열립니다.
   6. 정상적으로 테스트를 마칠 때는 상단의 **[마감 및 종료]** 버튼을 누르면 정상 마감 플래그(`CleanExit.flag`)가 생성됩니다.
 
 ---
@@ -47,10 +48,10 @@
 
 ```text
 PC-BlackBox/
-├── PC-BlackBox.exe                  # 🚀 [단일 실행 파일] 초경량(21KB) 무설치 포터블 바이너리
+├── PC-BlackBox.exe                  # 🚀 [단일 실행 파일] 초경량(37KB) 무설치 포터블 바이너리
 ├── PC-BlackBox.sln                  # 전체 솔루션 파일
 ├── README.md                        # 프로젝트 메인 안내서
-├── BlackBoxLogs/                    # [자동 생성 로그 및 보고서 폴더]
+├── %USERPROFILE%\Documents\PC-BlackBox\ # [공식 보고서 저장 폴더 - 내 문서]
 │   ├── LastPulse.txt                # 1초 주기 Write-Through 물리 하트비트 스냅샷
 │   ├── CrashReport_날짜_시간.txt     # 카톡/문자용 공식 ASCII 박스 점검표
 │   └── CrashReport_날짜_시간.html    # A4 인쇄용 공식 하드웨어 점검 결과서
