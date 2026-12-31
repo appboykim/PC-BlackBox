@@ -18,3 +18,6 @@ BlackBoxLogs/*.txt
 BlackBoxLogs/*.html
 BlackBoxLogs/*.flag
 !BlackBoxLogs/.gitkeep
+
+# 저장소 안에 복제해 둔 이전 버전
+/PC-BlackBox/

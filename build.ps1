@@ -26,7 +26,8 @@ Get-ChildItem $lib -Recurse -Filter *.dll | ForEach-Object {
 }
 
 $resArgs += "-resource:$(Join-Path $PSScriptRoot 'THIRD-PARTY-NOTICES.md'),notices.md"
-$resArgs += "-resource:$lib\HidSharp.LICENSE.txt,hidsharp.txt"
+$resArgs += "-resource:$lib\HidSharp.LICENSE.txt,license.0.txt"
+Get-ChildItem (Join-Path $PSScriptRoot 'licenses') -Filter *.txt | Sort-Object Name | ForEach-Object { $resArgs += "-resource:$($_.FullName),license.$($_.Name)" }
 $sources = Get-ChildItem $src -Filter *.cs | ForEach-Object { $_.FullName }
 
 & $csc -nologo -target:winexe -optimize+ -unsafe -codepage:65001 "-win32manifest:$src\app.manifest" "-out:$Out" `

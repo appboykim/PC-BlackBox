@@ -85,7 +85,9 @@ namespace PCBlackBox
         private void ShowNotices(float s)
         {
             var sb = new StringBuilder();
-            foreach (string n in new[] { "notices.md", "hidsharp.txt" })
+            var names = new System.Collections.Generic.List<string> { "notices.md" };
+            foreach (string n in typeof(SettingsDialog).Assembly.GetManifestResourceNames()) if (n.StartsWith("license.")) names.Add(n);
+            foreach (string n in names)
             {
                 Stream st = typeof(SettingsDialog).Assembly.GetManifestResourceStream(n);
                 if (st != null) using (var r = new StreamReader(st, Encoding.UTF8)) sb.AppendLine(r.ReadToEnd()).AppendLine();
