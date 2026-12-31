@@ -25,10 +25,14 @@ Get-ChildItem $lib -Recurse -Filter *.dll | ForEach-Object {
     $resArgs += "-resource:$gzPath,$resName"
 }
 
-& $csc -nologo -target:winexe -optimize+ "-out:$Out" `
+$resArgs += "-resource:$(Join-Path $PSScriptRoot 'THIRD-PARTY-NOTICES.md'),notices.md"
+$resArgs += "-resource:$lib\HidSharp.LICENSE.txt,hidsharp.txt"
+$sources = Get-ChildItem $src -Filter *.cs | ForEach-Object { $_.FullName }
+
+& $csc -nologo -target:winexe -optimize+ -unsafe -codepage:65001 "-win32manifest:$src\app.manifest" "-out:$Out" `
     -r:System.Management.dll -r:System.Windows.Forms.dll -r:System.Drawing.dll -r:System.Core.dll `
     "-r:$lib\x64\LibreHardwareMonitorLib.dll" `
     $resArgs `
-    (Join-Path $src 'PCBlackBoxProgram.cs')
+    $sources
 if ($LASTEXITCODE -ne 0) { throw "csc 빌드 실패 ($LASTEXITCODE)" }
 Get-Item $Out | Select-Object Name, Length, LastWriteTime
